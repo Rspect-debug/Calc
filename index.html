@@ -17,8 +17,7 @@
     --danger:#b5533c;--teal:#2db5a0;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;
-    -webkit-touch-callout:none;
-    -webkit-user-select:none;user-select:none;}
+    -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}
   html{height:100%;background:var(--bg);}
   body{margin:0;height:100%;height:100dvh;background:var(--bg);color:var(--text);
     font-family:-apple-system,"SF Pro Text","Segoe UI",Roboto,sans-serif;
@@ -49,9 +48,28 @@
   .nav-btn.teal{color:var(--teal);background:#0e2e28;border:1px solid #1a4a42;}
   .nav-btn.back{color:var(--gold);background:#2a2410;border:1px solid #3a3110;}
 
+  /* ── LIVE SESSION HISTORY PANEL ── */
+  .live-panel{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;padding:0 12px 6px;display:flex;flex-direction:column;justify-content:flex-end;}
+  .live-empty{color:var(--lcd-dim);font-size:12px;text-align:center;
+    padding:16px 10px;font-family:"SF Mono",Menlo,monospace;letter-spacing:.06em;}
+  .live-item{background:var(--panel);border-radius:10px;padding:9px 12px;
+    margin-bottom:5px;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+  .li-left{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0;}
+  .li-expr{font-family:"SF Mono",Menlo,monospace;font-size:13px;color:var(--text);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .li-time{font-size:10px;color:var(--dim);}
+  .li-res{font-family:"SF Mono",Menlo,monospace;font-size:15px;
+    font-weight:600;color:var(--gold);white-space:nowrap;}
+  .li-actions{display:flex;gap:5px;flex-shrink:0;}
+  .li-btn{border:none;border-radius:7px;font-size:11px;font-weight:600;
+    padding:5px 9px;cursor:pointer;-webkit-appearance:none;}
+  .li-btn.edit{background:#2a2410;color:var(--gold);border:1px solid #3a3110;}
+  .li-btn.del{background:#2f1515;color:var(--danger);border:1px solid #4a2020;}
+
   /* lcd */
-  .lcd-wrap{margin:8px 12px;background:var(--lcd-bg);border-radius:14px;
-    padding:12px 15px 10px;border:1px solid #0a0f0c;
+  .lcd-wrap{margin:4px 12px;background:var(--lcd-bg);border-radius:14px;
+    padding:10px 15px 9px;border:1px solid #0a0f0c;
     box-shadow:inset 0 2px 10px rgba(0,0,0,.6);flex-shrink:0;}
   .lcd-session{font-size:10px;color:var(--gold-dim);letter-spacing:.08em;
     font-family:"SF Mono",Menlo,monospace;min-height:14px;}
@@ -68,24 +86,28 @@
   .lcd-expr.flash{animation:fl .18s ease;}
   @keyframes fl{0%{opacity:.2;}100%{opacity:1;}}
 
-  /* keypad — touch-action:none stops scroll interference */
+  /* edit mode lcd hint */
+  .lcd-edit-badge{display:inline-block;background:var(--gold-dim);color:#111;
+    font-size:9px;font-weight:700;border-radius:5px;padding:1px 6px;margin-right:6px;
+    vertical-align:middle;letter-spacing:.06em;}
+
+  /* keypad */
   .keypad{display:grid;grid-template-columns:repeat(3,1fr);
     gap:6px;padding:0 12px;flex-shrink:0;touch-action:none;}
-
   .key{border:none;border-radius:12px;background:var(--panel2);
     color:var(--text);font-size:21px;font-weight:500;
     padding:0;height:58px;
     font-family:"SF Mono",Menlo,monospace;
     cursor:pointer;display:flex;align-items:center;justify-content:center;
     -webkit-appearance:none;appearance:none;
-    /* instant visual feedback */
-    transition:background .08s, opacity .08s;}
+    transition:background .08s,opacity .08s;}
   .key:active,.key.pressed{opacity:.65;}
-
   .key.op{background:#33291a;color:var(--gold);}
   .key.clr{background:#2f2020;color:var(--danger);font-size:16px;}
   .key.eq{background:var(--gold-dim);color:#111;font-weight:700;font-size:16px;}
   .key.eq.blocked{background:#333;color:#666;}
+  /* edit mode = key */
+  .key.eq.edit-mode{background:#8a7220;color:#fff;font-size:13px;}
 
   /* footer */
   .calc-footer{display:flex;gap:6px;padding:6px 12px 8px;flex-shrink:0;}
@@ -97,7 +119,7 @@
     border:1px solid #3a4a1a;border-radius:12px;}
 
   /* total strip */
-  .total-strip{display:none;margin:0 12px 6px;background:#0e1f1c;border-radius:12px;
+  .total-strip{display:none;margin:0 12px 4px;background:#0e1f1c;border-radius:12px;
     border:1px solid #1a3832;padding:8px 16px;flex-shrink:0;}
   .total-strip.on{display:flex;justify-content:space-between;align-items:center;}
   .tc{display:flex;flex-direction:column;align-items:center;gap:1px;}
@@ -119,6 +141,7 @@
     color:var(--dim);font-size:12px;padding:7px 12px;white-space:nowrap;cursor:pointer;}
   .hbtn.teal{color:var(--teal);border-color:#1a4a42;background:#0e2e28;}
   .hbtn.gold{color:var(--gold);border-color:#3a3110;background:#2a2410;}
+  .hbtn.danger{color:var(--danger);border-color:#4a2020;background:#2f1515;}
 
   .sess-row{display:none;align-items:center;gap:8px;}
   .sess-row.on{display:flex;}
@@ -152,11 +175,47 @@
   .sess-sub{font-size:11px;color:var(--teal);text-align:right;
     padding:3px 4px 6px;font-family:"SF Mono",Menlo,monospace;}
   .hist-item{background:var(--panel);border-radius:12px;padding:10px 13px;
-    margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:10px;}
+    margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+  .hi-left{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;}
   .hi-expr{font-family:"SF Mono",Menlo,monospace;font-size:13px;color:var(--text);}
-  .hi-time{font-size:10px;color:var(--dim);margin-top:2px;}
+  .hi-time{font-size:10px;color:var(--dim);}
   .hi-res{font-family:"SF Mono",Menlo,monospace;font-size:15px;
     font-weight:600;color:var(--gold);white-space:nowrap;}
+  .hi-actions{display:flex;gap:5px;flex-shrink:0;}
+  .hi-btn{border:none;border-radius:7px;font-size:11px;font-weight:600;
+    padding:5px 9px;cursor:pointer;-webkit-appearance:none;}
+  .hi-btn.edit{background:#2a2410;color:var(--gold);border:1px solid #3a3110;}
+  .hi-btn.del{background:#2f1515;color:var(--danger);border:1px solid #4a2020;}
+
+  /* ── EDIT MODAL ── */
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);
+    display:none;align-items:center;justify-content:center;z-index:500;
+    padding:24px;}
+  .modal-bg.on{display:flex;}
+  .modal{background:var(--panel);border-radius:18px;padding:20px;
+    width:100%;max-width:360px;border:1px solid #36383c;}
+  .modal h3{margin:0 0 16px;font-size:15px;color:var(--gold);font-weight:700;}
+  .modal-field{margin-bottom:12px;}
+  .modal-field label{display:block;font-size:11px;text-transform:uppercase;
+    letter-spacing:.08em;color:var(--dim);margin-bottom:5px;}
+  .modal-input{width:100%;background:var(--panel2);border:1px solid #36383c;
+    border-radius:10px;color:var(--text);font-size:18px;padding:10px 14px;
+    font-family:"SF Mono",Menlo,monospace;
+    -webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text;}
+  .modal-input:focus{outline:none;border-color:var(--gold-dim);}
+  .modal-result{text-align:center;font-family:"SF Mono",Menlo,monospace;
+    font-size:24px;font-weight:700;color:var(--teal);
+    padding:10px 0 4px;margin-bottom:12px;}
+  .modal-result-lbl{text-align:center;font-size:10px;text-transform:uppercase;
+    letter-spacing:.1em;color:var(--teal);opacity:.6;margin-bottom:16px;}
+  .modal-err{color:var(--danger);font-size:11px;text-align:center;
+    min-height:16px;margin-bottom:8px;}
+  .modal-btns{display:flex;gap:8px;}
+  .modal-btn{flex:1;border:none;border-radius:10px;font-size:14px;font-weight:700;
+    padding:12px;cursor:pointer;-webkit-appearance:none;}
+  .modal-btn.cancel{background:var(--panel2);color:var(--dim);}
+  .modal-btn.save{background:var(--gold-dim);color:#111;}
+  .modal-btn.save:disabled{background:#333;color:#666;}
 
   /* toast */
   .toast{position:fixed;bottom:100px;left:50%;
@@ -175,7 +234,12 @@
     <span class="nav-title">Weight × %</span>
     <button class="nav-btn teal" id="btnGoHistory">History ›</button>
   </div>
-  <div style="flex:1"></div>
+
+  <!-- Live session entries -->
+  <div class="live-panel" id="livePanel">
+    <div class="live-empty" id="liveEmpty">● session entries yahan dikhenge</div>
+  </div>
+
   <div class="total-strip" id="calcTotal">
     <div class="tc">
       <span class="tc-lbl">Total Weight</span>
@@ -189,6 +253,7 @@
       <span class="tc-unit">gm</span>
     </div>
   </div>
+
   <div class="lcd-wrap">
     <div class="lcd-session" id="lcdSess">—</div>
     <div class="lcd-stage" id="lcdStage">WEIGHT</div>
@@ -258,6 +323,28 @@
   </div>
 </div>
 
+<!-- EDIT MODAL -->
+<div class="modal-bg" id="editModal">
+  <div class="modal">
+    <h3>Entry Edit Karo</h3>
+    <div class="modal-field">
+      <label>Weight (gm mein — e.g. 12.500)</label>
+      <input type="number" class="modal-input" id="editWeight" step="0.001" min="0" inputmode="decimal">
+    </div>
+    <div class="modal-field">
+      <label>Percent (e.g. 91.60)</label>
+      <input type="number" class="modal-input" id="editPercent" step="0.01" min="0" max="100" inputmode="decimal">
+    </div>
+    <div class="modal-result" id="editResult">0.000</div>
+    <div class="modal-result-lbl">Fine (gm)</div>
+    <div class="modal-err" id="editErr"></div>
+    <div class="modal-btns">
+      <button class="modal-btn cancel" id="editCancel">Rehne Do</button>
+      <button class="modal-btn save" id="editSave">Save ✓</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -293,11 +380,26 @@ function toast(msg){
   clearTimeout(_tt);_tt=setTimeout(()=>el.classList.remove('on'),2000);
 }
 
+/* ── FIX: correct rounding ── */
+function r3(n){return parseFloat(n.toFixed(3));}
+
 /* ── math ── */
-function pW(s){const n=parseFloat(s||'0');return isNaN(n)?0:s.includes('.')?n:n/1000;}
-function pP(s){const n=parseFloat(s||'0');return isNaN(n)?0:s.includes('.')?n:n/100;}
-function r3(n){return Math.round((n+Number.EPSILON)*1000)/1000;}
-function calc(w,p){return r3(pW(w)*(pP(p)/100));}
+// weight input: if no decimal → treat as grams already (e.g. "12500" = 12.500 gm NOT 12500 gm)
+// Actually in the original: no decimal → divide by 1000. We keep same logic.
+function pW(s){const n=parseFloat(s||'0');return isNaN(n)?0:String(s).includes('.')?n:n/1000;}
+function pP(s){const n=parseFloat(s||'0');return isNaN(n)?0:String(s).includes('.')?n:n/100;}
+
+/* FIX: cleaner multiplication avoids extra fp error */
+function calc(w,p){
+  const wg=pW(w);   // weight in grams
+  const pp=pP(p);   // percent as number (e.g. 91.6 if "91.6")
+  return parseFloat((wg*pp/100).toFixed(3));
+}
+
+/* Also: a simpler version when we already have plain numbers */
+function calcDirect(wGrams, pctNum){
+  return parseFloat((wGrams * pctNum / 100).toFixed(3));
+}
 
 /* ── session helpers ── */
 function sessForDate(ds){
@@ -314,6 +416,8 @@ function newSess(ds){
 
 /* ── calc state ── */
 let stage='weight',wStr='',cStr='',aSid=null,aSname='';
+// edit state
+let editId=null,editFromCalc=false;
 
 function ensureSess(){
   if(aSid)return;
@@ -330,15 +434,16 @@ function updSessLabel(){
 }
 
 /* ── display ── */
-const lcdExpr =document.getElementById('lcdExpr');
-const lcdStage=document.getElementById('lcdStage');
-const lcdHint =document.getElementById('lcdHint');
-const kEq     =document.getElementById('kEq');
+const lcdExpr  =document.getElementById('lcdExpr');
+const lcdStage =document.getElementById('lcdStage');
+const lcdHint  =document.getElementById('lcdHint');
+const kEq      =document.getElementById('kEq');
 const calcTotal=document.getElementById('calcTotal');
 
 function upd(){
   lcdHint.classList.remove('err');
   kEq.classList.remove('blocked');
+  kEq.classList.remove('edit-mode');
   if(stage==='weight'){
     lcdStage.textContent='WEIGHT';
     lcdExpr.textContent=cStr||'0';
@@ -384,6 +489,7 @@ function enter(){
   calcTotal.classList.remove('on');
   stage='weight';wStr='';cStr='';
   upd();flash();
+  renderLivePanel();
 }
 function showTotal(){
   const f=DB.filter(e=>e.ds===todayStr()&&(!aSid||e.sid===aSid));
@@ -396,21 +502,153 @@ function startNewSess(){
   const s=newSess(todayStr());
   aSid=s.id;aSname=s.name;
   calcTotal.classList.remove('on');
-  upd();toast(s.name+' shuru \u2713');
+  upd();
+  renderLivePanel();
+  toast(s.name+' shuru \u2713');
 }
 
-/* ════════════════════════════════════════
-   KEY WIRING — pointerdown for instant,
-   no passive conflict, works Android+iOS
-   ════════════════════════════════════════ */
-function onKey(el, fn){
-  // pointerdown fires instantly, before any delay
-  el.addEventListener('pointerdown', function(e){
-    e.preventDefault();
-    fn();
+/* ─────────────────────────────────────────
+   LIVE PANEL — current session entries
+   ───────────────────────────────────────── */
+function renderLivePanel(){
+  const panel=document.getElementById('livePanel');
+  const emptyEl=document.getElementById('liveEmpty');
+
+  // get current session entries (today, current sid)
+  let entries=[];
+  if(aSid){
+    entries=DB.filter(e=>e.sid===aSid).sort((a,b)=>a.ts-b.ts);
+  }
+
+  // remove old live items (keep empty div)
+  Array.from(panel.querySelectorAll('.live-item')).forEach(el=>el.remove());
+
+  if(!entries.length){
+    emptyEl.style.display='';
+    return;
+  }
+  emptyEl.style.display='none';
+
+  entries.forEach(e=>{
+    const row=document.createElement('div');
+    row.className='live-item';
+    row.innerHTML=`
+      <div class="li-left">
+        <div class="li-expr">${e.weight} × ${e.percent} = <b>${e.result.toFixed(3)}</b> gm</div>
+        <div class="li-time">${fmtTime(e.ts)}</div>
+      </div>
+      <div class="li-actions">
+        <button class="li-btn edit" data-id="${e.id}">✎</button>
+        <button class="li-btn del" data-id="${e.id}">✕</button>
+      </div>`;
+    panel.appendChild(row);
+  });
+
+  // Scroll to bottom so latest is visible
+  panel.scrollTop=panel.scrollHeight;
+
+  // wire buttons
+  panel.querySelectorAll('.li-btn.edit').forEach(btn=>{
+    btn.addEventListener('click',()=>openEditModal(btn.dataset.id,true));
+  });
+  panel.querySelectorAll('.li-btn.del').forEach(btn=>{
+    btn.addEventListener('click',()=>deleteEntry(btn.dataset.id,true));
   });
 }
 
+/* ─────────────────────────────────────────
+   DELETE entry
+   ───────────────────────────────────────── */
+function deleteEntry(id, fromCalc){
+  DB=DB.filter(e=>e.id!==id);
+  save();
+  calcTotal.classList.remove('on');
+  document.getElementById('histTotal').classList.remove('on');
+  if(fromCalc){
+    renderLivePanel();
+  }else{
+    renderHistory();
+    updateSessPicker(hFilterDate);
+  }
+  toast('Entry delete ho gayi');
+}
+
+/* ─────────────────────────────────────────
+   EDIT MODAL
+   ───────────────────────────────────────── */
+const editModal  =document.getElementById('editModal');
+const editWeight =document.getElementById('editWeight');
+const editPercent=document.getElementById('editPercent');
+const editResult =document.getElementById('editResult');
+const editErr    =document.getElementById('editErr');
+const editSave   =document.getElementById('editSave');
+
+function openEditModal(id, fromCalc){
+  const entry=DB.find(e=>e.id===id);
+  if(!entry)return;
+  editId=id;
+  editFromCalc=fromCalc;
+
+  // show actual gram value in edit field
+  editWeight.value=pW(entry.weight).toFixed(3);
+  editPercent.value=pP(entry.percent).toFixed(2);
+  editErr.textContent='';
+  updateModalResult();
+  editModal.classList.add('on');
+  // allow text select in inputs
+  setTimeout(()=>editWeight.focus(),100);
+}
+
+function updateModalResult(){
+  const w=parseFloat(editWeight.value||'0');
+  const p=parseFloat(editPercent.value||'0');
+  editErr.textContent='';
+  editSave.disabled=false;
+  if(isNaN(w)||w<0){editErr.textContent='Weight sahi nahi';editSave.disabled=true;return;}
+  if(isNaN(p)||p<0||p>100){editErr.textContent='Percent 0–100 hona chahiye';editSave.disabled=true;return;}
+  const res=calcDirect(w,p);
+  editResult.textContent=res.toFixed(3);
+}
+
+editWeight.addEventListener('input',updateModalResult);
+editPercent.addEventListener('input',updateModalResult);
+
+document.getElementById('editCancel').addEventListener('click',()=>{
+  editModal.classList.remove('on');editId=null;
+});
+editModal.addEventListener('click',(e)=>{
+  if(e.target===editModal){editModal.classList.remove('on');editId=null;}
+});
+
+editSave.addEventListener('click',()=>{
+  if(!editId)return;
+  const w=parseFloat(editWeight.value||'0');
+  const p=parseFloat(editPercent.value||'0');
+  if(isNaN(w)||w<0||isNaN(p)||p<0||p>100)return;
+  const res=calcDirect(w,p);
+  const idx=DB.findIndex(e=>e.id===editId);
+  if(idx===-1)return;
+  // Store weight as plain gram string (with decimal), percent as plain number string
+  DB[idx].weight=w.toFixed(3);   // "12.500"
+  DB[idx].percent=p.toFixed(2);  // "91.60"
+  DB[idx].result=res;
+  save();
+  editModal.classList.remove('on');
+  calcTotal.classList.remove('on');
+  document.getElementById('histTotal').classList.remove('on');
+  if(editFromCalc){
+    renderLivePanel();
+  }else{
+    renderHistory();
+  }
+  editId=null;
+  toast('Entry update ho gayi \u2713');
+});
+
+/* ── KEY WIRING ── */
+function onKey(el,fn){
+  el.addEventListener('pointerdown',function(e){e.preventDefault();fn();});
+}
 onKey(document.getElementById('kC'),    clr);
 onKey(document.getElementById('kBack'), back);
 onKey(document.getElementById('kMul'),  mul);
@@ -424,7 +662,7 @@ document.querySelectorAll('.key[data-d]').forEach(btn=>{
   btn.addEventListener('pointerdown',function(e){e.preventDefault();digit(d);});
 });
 
-/* nav buttons — these are fine with click */
+/* nav buttons */
 document.getElementById('btnGoHistory').addEventListener('click',()=>{
   document.body.classList.add('show-history');
   hFilterDate=todayStr();
@@ -435,10 +673,12 @@ document.getElementById('btnGoHistory').addEventListener('click',()=>{
 document.getElementById('btnBack').addEventListener('click',()=>{
   document.body.classList.remove('show-history');
   document.getElementById('histTotal').classList.remove('on');
+  renderLivePanel(); // refresh in case edits were made in history
 });
 
 /* keyboard (desktop) */
 document.addEventListener('keydown',e=>{
+  if(editModal.classList.contains('on'))return; // don't interfere with modal
   if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
   if(e.key>='0'&&e.key<='9')digit(e.key);
   else if(e.key==='.')dot();
@@ -463,11 +703,13 @@ function updateSessPicker(ds){
   const ss=sessForDate(ds);
   if(!ss.length){sessRow.classList.remove('on');return;}
   sessRow.classList.add('on');
+  const prev=sessSelect.value;
   sessSelect.innerHTML='<option value="">Sab sessions</option>';
   ss.forEach(s=>{
     const o=document.createElement('option');
     o.value=s.id;o.textContent=s.name;sessSelect.appendChild(o);
   });
+  if(prev)sessSelect.value=prev;
 }
 
 function renderHistory(){
@@ -483,6 +725,7 @@ function renderHistory(){
     histScroll.innerHTML='<div class="hist-empty">'+(hFilterDate?'Is date pe koi entry nahi':'Koi entry nahi')+'</div>';
     return;
   }
+
   const byDate={};
   f.forEach(e=>{const ds=e.ds||tsDate(e.ts);if(!byDate[ds])byDate[ds]=[];byDate[ds].push(e);});
   const dates=Object.keys(byDate).sort((a,b)=>b.localeCompare(a));
@@ -503,13 +746,23 @@ function renderHistory(){
         <span class="sl-num">${sess.name}</span>
         ${isActive?'<span class="sl-active">ACTIVE</span>':''}`;
       g.appendChild(lbl);
+
       [...sess.entries].sort((a,b)=>b.ts-a.ts).forEach(e=>{
         const row=document.createElement('div');row.className='hist-item';
-        row.innerHTML=`<div><div class="hi-expr">${e.weight} \xd7 ${e.percent}</div>
-          <div class="hi-time">${fmtTime(e.ts)}</div></div>
-          <div class="hi-res">${e.result.toFixed(3)} gm</div>`;
+        row.innerHTML=`
+          <div class="hi-left">
+            <div class="hi-expr">${e.weight} × ${e.percent}</div>
+            <div class="hi-time">${fmtTime(e.ts)}</div>
+          </div>
+          <div class="hi-res">${e.result.toFixed(3)} gm</div>
+          <div class="hi-actions">
+            <button class="hi-btn edit" data-id="${e.id}">✎</button>
+            <button class="hi-btn del" data-id="${e.id}">✕</button>
+          </div>`;
         g.appendChild(row);
       });
+
+      // Session subtotal
       const sw=r3(sess.entries.reduce((a,i)=>a+pW(i.weight),0));
       const sf=r3(sess.entries.reduce((a,i)=>a+i.result,0));
       const sub=document.createElement('div');sub.className='sess-sub';
@@ -517,6 +770,14 @@ function renderHistory(){
       g.appendChild(sub);
       histScroll.appendChild(g);
     });
+  });
+
+  // wire history edit/delete buttons
+  histScroll.querySelectorAll('.hi-btn.edit').forEach(btn=>{
+    btn.addEventListener('click',()=>openEditModal(btn.dataset.id,false));
+  });
+  histScroll.querySelectorAll('.hi-btn.del').forEach(btn=>{
+    btn.addEventListener('click',()=>deleteEntry(btn.dataset.id,false));
   });
 }
 
@@ -564,6 +825,7 @@ document.getElementById('btnClear').addEventListener('click',()=>{
   else{DB=[];aSid=null;aSname='';}
   save();updateSessPicker(hFilterDate);renderHistory();
   histTotal.classList.remove('on');updSessLabel();
+  renderLivePanel();
 });
 
 /* ── init ── */
@@ -571,6 +833,7 @@ load();
 hDate.value=todayStr();
 resumeSess();
 upd();
+renderLivePanel();
 
 })();
 </script>
